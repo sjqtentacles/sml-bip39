@@ -1,0 +1,37 @@
+(* test_seed.sml -- PBKDF2-HMAC-SHA512 seed derivation against the official
+   Trezor English vectors (passphrase "TREZOR"), plus the canonical empty-
+   passphrase vector. *)
+
+structure SeedTests =
+struct
+  open Support
+
+  fun run () =
+    let
+      val () = Harness.section "mnemonicToSeed (Trezor passphrase)"
+      val () =
+        List.app
+          (fn {mnemonic, seed, ...} =>
+             Harness.checkString
+               ("seed of: " ^ String.substring (mnemonic, 0, 12) ^ "...")
+               (seed, B.mnemonicToSeedHex {mnemonic = mnemonic, passphrase = trezor}))
+          vectors
+
+      val () = Harness.section "mnemonicToSeed (empty passphrase)"
+      (* Canonical BIP-39 example: the all-"abandon"/about mnemonic with an
+         empty passphrase. *)
+      val abandon =
+        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+      val () =
+        Harness.checkString "abandon... empty passphrase"
+          ("5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
+           B.mnemonicToSeedHex {mnemonic = abandon, passphrase = ""})
+
+      val () = Harness.section "mnemonicToSeed returns 64 raw bytes"
+      val () =
+        Harness.checkInt "seed length is 64 bytes"
+          (64, String.size (B.mnemonicToSeed {mnemonic = abandon, passphrase = ""}))
+    in
+      ()
+    end
+end
