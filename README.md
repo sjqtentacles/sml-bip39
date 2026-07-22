@@ -1,5 +1,7 @@
 # sml-bip39
 
+[![CI](https://github.com/sjqtentacles/sml-bip39/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-bip39/actions/workflows/ci.yml)
+
 [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
 mnemonic seed phrases in pure Standard ML — entropy ⇄ mnemonic (English
 2048-word list, SHA-256 checksum) and seed derivation via
