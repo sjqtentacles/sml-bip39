@@ -78,6 +78,8 @@ struct
 
   fun normalize mnemonic = String.concatWith " " (wordsOf mnemonic)
 
+  val nfkd = Bip39Nfkd.nfkd
+
   fun mnemonicToEntropy mnemonic =
     let
       val ws = wordsOf mnemonic
@@ -112,7 +114,8 @@ struct
 
   fun mnemonicToSeed {mnemonic, passphrase} =
     Pbkdf2.pbkdf2Sha512
-      {password = normalize mnemonic, salt = "mnemonic" ^ passphrase, iters = 2048, dkLen = 64}
+      {password = normalize (nfkd mnemonic), salt = "mnemonic" ^ nfkd passphrase,
+       iters = 2048, dkLen = 64}
 
   fun isValid mnemonic = Option.isSome (mnemonicToEntropy mnemonic)
 
