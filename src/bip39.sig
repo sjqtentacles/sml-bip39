@@ -17,7 +17,10 @@
    Seed derivation (BIP-39):
      seed = PBKDF2(PRF = HMAC-SHA512, password = mnemonic,
                    salt = "mnemonic" ^ passphrase, c = 2048, dkLen = 64).
-   The mnemonic and passphrase are used verbatim as UTF-8 byte strings; for the
+   The words of the mnemonic are joined by single spaces first (see
+   [normalize]), so every spelling that [mnemonicToEntropy] accepts for a phrase
+   derives the same seed. Apart from that, the mnemonic and passphrase are used
+   verbatim as UTF-8 byte strings; for the
    English wordlist (and ASCII passphrases such as the canonical "TREZOR") this
    matches the spec's NFKD requirement, since those inputs are already
    normalized. Callers using non-ASCII passphrases must pass NFKD-normalized
@@ -35,11 +38,16 @@ sig
   (* Raw entropy bytes -> space-separated mnemonic. Raises [InvalidEntropy]. *)
   val entropyToMnemonic : string -> string
 
-  (* Mnemonic -> raw entropy bytes. NONE when the word count is invalid, a word
+  (* The words of a phrase joined by single spaces. On input, any run of space,
+     tab, LF or CR separates words; leading and trailing ones are dropped. *)
+  val normalize : string -> string
+
+  (* Mnemonic -> raw entropy bytes. Accepts the separators of [normalize].
+     NONE when the word count is invalid, a word
      is not in the list, or the checksum does not verify. *)
   val mnemonicToEntropy : string -> string option
 
-  (* Derive the 64-byte BIP-39 seed (raw bytes). Does not validate the
+  (* Derive the 64-byte BIP-39 seed (raw bytes) of [normalize mnemonic]. Does not validate the
      mnemonic's checksum - seed derivation is defined for any string. *)
   val mnemonicToSeed : {mnemonic:string, passphrase:string} -> string
 

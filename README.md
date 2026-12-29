@@ -13,7 +13,7 @@ dependencies, and **deterministic**, byte-identically under both
 
 ## Status
 
-- 106 assertions, green on MLton and Poly/ML.
+- 116 assertions, green on MLton and Poly/ML.
 - Basis-library only; deterministic across compilers.
 - Vendors `sml-crypto` + `sml-codec` (Layout B), so the repo builds standalone.
 - Validated against the **official Trezor BIP-39 English vectors** (all 24:
@@ -87,6 +87,7 @@ Official Trezor vector (entropy 00000000000000000000000000000000):
 | --- | --- |
 | `entropyToMnemonic : string -> string` | raw entropy bytes → mnemonic; raises `InvalidEntropy` unless the length is 16/20/24/28/32 bytes |
 | `mnemonicToEntropy : string -> string option` | mnemonic → raw entropy bytes; `NONE` on bad word count, unknown word, or failed checksum |
+| `normalize : string -> string` | words re-joined with single spaces; space, tab, LF and CR separate |
 | `mnemonicToSeed : {mnemonic, passphrase} -> string` | 64-byte BIP-39 seed (PBKDF2-HMAC-SHA512, 2048 iterations) |
 | `isValid : string -> bool` | `true` iff `mnemonicToEntropy` succeeds |
 | `entropyHexToMnemonic : string -> string` | hex entropy → mnemonic; raises `InvalidHex` on non-hex input |
@@ -104,8 +105,10 @@ Official Trezor vector (entropy 00000000000000000000000000000000):
   salt = "mnemonic" ^ passphrase, c = 2048, dkLen = 64)`. `mnemonicToSeed` does
   **not** validate the checksum — seed derivation is defined for any string;
   call `isValid` first if you need that guarantee.
-- **Normalization.** The mnemonic and passphrase are used verbatim as UTF-8
-  byte strings. For the English wordlist and ASCII passphrases (e.g. the
+- **Normalization.** `mnemonicToSeed` joins the words of the mnemonic with
+  single spaces (`normalize`), so a trailing newline or a doubled space does not
+  change the seed. Otherwise the mnemonic and passphrase are used verbatim as
+  UTF-8 byte strings. For the English wordlist and ASCII passphrases (e.g. the
   canonical `"TREZOR"`) this already matches the spec's NFKD requirement;
   callers using non-ASCII passphrases must pass NFKD-normalized UTF-8.
 
