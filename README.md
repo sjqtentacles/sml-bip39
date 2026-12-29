@@ -13,7 +13,7 @@ dependencies, and **deterministic**, byte-identically under both
 
 ## Status
 
-- 116 assertions, green on MLton and Poly/ML.
+- 117 assertions, green on MLton and Poly/ML.
 - Basis-library only; deterministic across compilers.
 - Vendors `sml-crypto` + `sml-codec` (Layout B), so the repo builds standalone.
 - Validated against the **official Trezor BIP-39 English vectors** (all 24:
@@ -111,6 +111,22 @@ Official Trezor vector (entropy 00000000000000000000000000000000):
   UTF-8 byte strings. For the English wordlist and ASCII passphrases (e.g. the
   canonical `"TREZOR"`) this already matches the spec's NFKD requirement;
   callers using non-ASCII passphrases must pass NFKD-normalized UTF-8.
+
+### Warning: seeds that changed
+
+`mnemonicToSeed` and `mnemonicToSeedHex` used to hash the mnemonic exactly as
+given. They now return a **different seed, and so a different wallet**, for a
+mnemonic with extra white space: a trailing newline, leading or doubled spaces,
+tabs. A mnemonic written with single spaces and nothing around it is not
+affected (`Bip39.normalize m = m`).
+
+If funds sit in a wallet derived from such a string, compute the old seed by
+hashing that exact string, white space included:
+
+```sml
+val oldSeed = Pbkdf2.pbkdf2Sha512   (* in scope with structure Bip39 *)
+  {password = mnemonic, salt = "mnemonic" ^ passphrase, iters = 2048, dkLen = 64}
+```
 
 ## Build & test
 

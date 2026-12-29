@@ -46,6 +46,14 @@ struct
           spellings
       val () = Harness.checkString "normalize of nothing but separators"
                  ("", B.normalize " \t\r\n")
+      (* the README's way back to the seed of an earlier version *)
+      val () = Harness.checkString "old seed of a phrase with a trailing newline"
+                 ("73858aef977b8105",
+                  String.substring
+                    (Base16.encode
+                       (Pbkdf2.pbkdf2Sha512
+                          {password = abandon ^ "\n", salt = "mnemonic" ^ "",
+                           iters = 2048, dkLen = 64}), 0, 16))
       (* the passphrase is significant byte for byte *)
       val () = Harness.checkBool "passphrase white space is kept" (true,
                  B.mnemonicToSeed {mnemonic = abandon, passphrase = "a"}

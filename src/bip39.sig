@@ -47,8 +47,15 @@ sig
      is not in the list, or the checksum does not verify. *)
   val mnemonicToEntropy : string -> string option
 
-  (* Derive the 64-byte BIP-39 seed (raw bytes) of [normalize mnemonic]. Does not validate the
-     mnemonic's checksum - seed derivation is defined for any string. *)
+  (* Derive the 64-byte BIP-39 seed (raw bytes) of [normalize mnemonic]. Does not
+     validate the mnemonic's checksum - seed derivation is defined for any
+     string.
+
+     WARNING: earlier versions hashed [mnemonic] exactly as given, so for one
+     with extra white space the seed (and the wallet) is not the same as before.
+     The old seed is
+       Pbkdf2.pbkdf2Sha512 {password = mnemonic, salt = "mnemonic" ^ passphrase,
+                            iters = 2048, dkLen = 64}. *)
   val mnemonicToSeed : {mnemonic:string, passphrase:string} -> string
 
   (* True iff [mnemonicToEntropy] succeeds (valid words + checksum). *)
