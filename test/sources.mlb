@@ -6,5 +6,6 @@ harness.sml
 support.sml
 test_mnemonic.sml
 test_seed.sml
+test_nfkd.sml
 entry.sml
 main.sml
